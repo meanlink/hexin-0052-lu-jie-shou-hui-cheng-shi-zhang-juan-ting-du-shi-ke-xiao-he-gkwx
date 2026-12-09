@@ -15,6 +15,8 @@ class Sample(BaseModel):
 
 class Budget(BaseModel):
     max_run_ms: Annotated[int, Field(ge=10000, le=300000)]
+    # 可选幂等键：同一逻辑出卡申请重复提交时返回原卡，不生成第二版。
+    idempotency_key: Annotated[str, Field(min_length=1, max_length=64)] | None = None
 
 
 class MarkCheck(BaseModel):

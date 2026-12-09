@@ -14,8 +14,10 @@ def add(conn, code, body):
 
 
 def eligible(conn, code, length):
+    # 全量彩排记录都要参与校核与拟合（三千条也不得截断丢失）；
+    # 排序仅用于保证留末组/拟合的确定性，不再用 LIMIT 丢弃记录。
     rows = conn.execute(
-        "SELECT * FROM guide_practice WHERE scroll_code=%s ORDER BY rehearsal_code,position_mm LIMIT 300",(code,),
+        "SELECT * FROM guide_practice WHERE scroll_code=%s ORDER BY rehearsal_code,position_mm",(code,),
     ).fetchall()
     if len(rows)<18 or len({r["rehearsal_code"] for r in rows})<3:
         return []
